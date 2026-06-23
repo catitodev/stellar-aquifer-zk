@@ -1,0 +1,82 @@
+name: AQUIFER CI
+
+on:
+  push:
+    branches: [main, "feature/*"]
+  pull_request:
+    branches: [main]
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  rust-check:
+    name: Rust Format & Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Format check
+        run: cargo fmt --check
+      - name: Clippy lint
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+  rust-test:
+    name: Rust Tests
+    runs-on: ubuntu-latest
+    needs: rust-check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Run tests
+        run: cargo test --workspace
+        env:
+          KARST_WEBHOOK_URL: "https://test.example.com/hook"
+          VADO_EDGE_ENDPOINT: "http://localhost:8080/proofs"
+          VERIFIER_CONTRACT_ID: "CTEST_CONTRACT_ID"
+          FACILITATOR_ADDRESS: "GTEST_FACILITATOR"
+          RIVUS_WEBHOOK_URL: "https://test.example.com/payment"
+          RIVUS_WEBHOOK_SECRET: "test-secret"
+
+  frontend-build:
+    name: Frontend Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: crates/aquifer-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: crates/aquifer-app/package.json
+      - name: Install dependencies
+        run: npm ci
+      - name: TypeScript check
+        run: npx tsc --noEmit
+      - name: Build
+        run: npm run build
+
+  security-check:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for AI traces
+        run: |
+          if grep -rE "(AI|LLM|Claude|Kiro|generated|auto-generated)" --include="*.rs" --include="*.ts" --include="*.tsx" crates/ .kiro/; then
+            echo "ERROR: AI traces found in source code"
+            exit 1
+          fi
+      - name: Check for hardcoded secrets
+        run: |
+          if grep -rE "(PRIVATE_KEY|SECRET|SEED)\s*=\s*\"[A-Za-z0-9+/]{20,}\"" --include="*.rs" --include="*.ts" crates/; then
+            echo "ERROR: Possible hardcoded secrets found"
+            exit 1
+          fi

@@ -1,0 +1,15 @@
+[package]
+name = "aquifer-soroban"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+soroban-sdk = "26.0.0"
+
+[dev-dependencies]
+soroban-sdk = { version = "26.0.0", features = ["testutils"] }
+
+[features]
+testutils = ["soroban-sdk/testutils"]

@@ -1,0 +1,43 @@
+# Rust
+target/
+Cargo.lock
+**/*.rs.bk
+
+# Node
+node_modules/
+dist/
+*.log
+crates/aquifer-app/dist/
+crates/aquifer-app/node_modules/
+
+# Environment — NEVER commit real secrets
+.env
+.env.local
+config/.env.local
+config/secrets/
+**/.env.local
+**/.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+.kiro/specs/**/test_snapshots/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# ZK proving keys and artifacts
+*.pk
+*.vk
+*.proof
+crates/aquifer-zk/circuits/aquifer_compliance/target/
+
+# Soroban test snapshots (auto-generated)
+**/test_snapshots/
+
+# Soroban build artifacts
+*.wasm
+!crates/aquifer-app/public/*.wasm

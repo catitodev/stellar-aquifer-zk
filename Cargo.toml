@@ -1,0 +1,17 @@
+[workspace]
+members = [
+    "crates/aquifer-zk",
+    "crates/aquifer-soroban",
+    "crates/aquifer-x402",
+    "crates/aquifer-agent",
+    "crates/aquifer-zap",
+    "crates/aquifer-edge",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["AQUIFER Team <team@aquifer.eco>"]
+license = "CC-BY-NC-SA-4.0"
+repository = "https://github.com/catitodev/aquifer-zk"

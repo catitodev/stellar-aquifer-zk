@@ -1,0 +1,15 @@
+[package]
+name = "aquifer-zk"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+hex = "0.4"
+thiserror = "2.0"
+
+[dev-dependencies]
+proptest = "1.5"
+serde_json = "1.0"
